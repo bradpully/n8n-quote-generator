@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quote Generator</title>
+  <style>
+    :root {
+      --navy:        #0d1117;
+      --navy-light:  #161b22;
+      --amber:       #d4a017;
+      --amber-dark:  #b8890f;
+      --white:       #ffffff;
+      --gray-50:     #f9fafb;
+      --gray-100:    #f3f4f6;
+      --gray-200:    #e5e7eb;
+      --gray-300:    #d1d5db;
+      --gray-400:    #9ca3af;
+      --gray-500:    #6b7280;
+      --gray-600:    #4b5563;
+      --gray-700:    #374151;
+      --gray-800:    #1f2937;
+      --gray-900:    #111827;
+      --red-50:      #fef2f2;
+      --red-200:     #fecaca;
+      --red-600:     #dc2626;
+      --radius:      8px;
+      --shadow-sm:   0 1px 2px 0 rgba(0,0,0,.06);
+      --shadow:      0 1px 3px 0 rgba(0,0,0,.1), 0 1px 2px -1px rgba(0,0,0,.06);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--gray-900);
+      background: var(--gray-100);
+      min-height: 100vh;
+    }
+
+    /* ── Header ─────────────────────────────────────── */
+    .site-header {
+      background: var(--navy);
+      padding: 18px 24px;
+    }
+
+    .header-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 34px;
+      height: 34px;
+      background: var(--amber);
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .site-header h1 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--white);
+      letter-spacing: -.01em;
+    }
+
+    .site-header .tagline {
+      font-size: 13px;
+      color: rgba(255,255,255,.4);
+      margin-top: 1px;
+    }
+
+    /* ── Page body ───────────────────────────────────── */
+    .page-body {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 32px 24px 72px;
+    }
+
+    /* ── Card ────────────────────────────────────────── */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 18px 22px 14px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .card-head h2 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--gray-900);
+    }
+
+    .card-head p {
+      font-size: 13px;
+      color: var(--gray-500);
+      margin-top: 2px;
+    }
+
+    .card-body { padding: 22px; }
+
+    /* ── Form ────────────────────────────────────────── */
+    .field { margin-bottom: 18px; }
+    .field:last-of-type { margin-bottom: 0; }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--gray-700);
+      margin-bottom: 5px;
+    }
+
+    .field label .req { color: var(--amber); margin-left: 2px; }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--gray-400);
+      margin-top: 5px;
+    }
+
+    textarea,
+    input[type="number"] {
+      display: block;
+      width: 100%;
+      padding: 9px 11px;
+      font: inherit;
+      font-size: 14px;
+      color: var(--gray-900);
+      background: var(--white);
+      border: 1px solid var(--gray-300);
+      border-radius: var(--radius);
+      transition: border-color .15s, box-shadow .15s;
+      appearance: none;
+    }
+
+    textarea { resize: vertical; min-height: 92px; line-height: 1.5; }
+
+    textarea:focus,
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(212,160,23,.15);
+    }
+
+    /* ── Client type toggle ──────────────────────────── */
+    .ct-grid {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 8px;
+    }
+
+    .ct-opt { position: relative; }
+
+    .ct-opt input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .ct-label {
+      display: block;
+      padding: 9px 11px;
+      border: 1px solid var(--gray-300);
+      border-radius: var(--radius);
+      cursor: pointer;
+      text-align: center;
+      transition: border-color .15s, background .15s;
+    }
+
+    .ct-label:hover { border-color: var(--gray-400); }
+
+    .ct-label strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gray-800);
+    }
+
+    .ct-label small {
+      display: block;
+      font-size: 11px;
+      color: var(--gray-400);
+      margin-top: 1px;
+    }
+
+    .ct-opt input:checked + .ct-label {
+      border-color: var(--amber);
+      background: rgba(212,160,23,.06);
+    }
+
+    .ct-opt input:checked + .ct-label strong { color: var(--amber-dark); }
+
+    /* ── Submit button ───────────────────────────────── */
+    .btn-primary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      margin-top: 22px;
+      padding: 11px 18px;
+      background: var(--amber);
+      color: var(--navy);
+      border: none;
+      border-radius: var(--radius);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: .01em;
+      cursor: pointer;
+      transition: background .15s;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: var(--amber-dark); }
+    .btn-primary:disabled { opacity: .65; cursor: not-allowed; }
+
+    .spin {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(13,17,23,.25);
+      border-top-color: var(--navy);
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+      display: none;
+    }
+
+    .btn-primary.loading .spin { display: block; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Error alert ─────────────────────────────────── */
+    .error-alert {
+      display: none;
+      align-items: flex-start;
+      gap: 9px;
+      margin-top: 14px;
+      padding: 11px 14px;
+      background: var(--red-50);
+      border: 1px solid var(--red-200);
+      border-radius: var(--radius);
+    }
+
+    .error-alert.show { display: flex; }
+
+    .error-alert svg { flex-shrink: 0; margin-top: 1px; }
+
+    .error-alert p { font-size: 13px; color: var(--red-600); line-height: 1.45; }
+
+    /* ── Result area ─────────────────────────────────── */
+    .result-area { margin-top: 28px; }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--gray-200);
+    }
+
+    .divider span {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--gray-400);
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 38px 24px;
+      color: var(--gray-400);
+      font-size: 14px;
+    }
+
+    .empty-state svg { display: block; margin: 0 auto 10px; opacity: .35; }
+
+    /* ── Quote document ──────────────────────────────── */
+    .quote-doc { display: none; }
+    .quote-doc.show { display: block; }
+
+    /* Document top row */
+    .qdoc-top {
+      padding: 18px 22px 16px;
+      border-bottom: 2px solid var(--amber);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .qdoc-eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--gray-400);
+      margin-bottom: 4px;
+    }
+
+    .qdoc-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: -.02em;
+      line-height: 1.25;
+    }
+
+    .qdoc-meta {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .qdoc-meta .date {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--gray-600);
+    }
+
+    .qdoc-meta .client-type {
+      font-size: 12px;
+      color: var(--gray-400);
+      margin-top: 3px;
+    }
+
+    /* Price bar */
+    .price-bar {
+      background: var(--navy);
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .price-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: rgba(255,255,255,.45);
+    }
+
+    .price-amount {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--amber);
+      letter-spacing: -.02em;
+      margin-top: 3px;
+      line-height: 1;
+    }
+
+    .timeline-badge {
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.11);
+      border-radius: 100px;
+      padding: 8px 16px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .timeline-badge .tl-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: rgba(255,255,255,.4);
+    }
+
+    .timeline-badge .tl-val {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--white);
+      margin-top: 2px;
+    }
+
+    /* Body sections */
+    .qdoc-body { padding: 0 22px; }
+
+    .qdoc-section {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .qdoc-section:last-child { border-bottom: none; }
+
+    .section-eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--gray-400);
+      margin-bottom: 7px;
+    }
+
+    .section-body {
+      font-size: 14px;
+      color: var(--gray-700);
+      line-height: 1.65;
+    }
+
+    /* Assumptions */
+    .assumptions {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .assumptions li {
+      display: flex;
+      gap: 9px;
+      font-size: 13px;
+      color: var(--gray-600);
+      line-height: 1.5;
+    }
+
+    .assumptions li::before {
+      content: '';
+      flex-shrink: 0;
+      width: 5px;
+      height: 5px;
+      background: var(--amber);
+      border-radius: 50%;
+      margin-top: 7px;
+    }
+
+    .disclaimer {
+      font-size: 12px;
+      font-style: italic;
+      color: var(--gray-400);
+      line-height: 1.55;
+    }
+
+    /* Footer */
+    .qdoc-foot {
+      padding: 13px 22px;
+      background: var(--gray-50);
+      border-top: 1px solid var(--gray-100);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .qdoc-foot p {
+      font-size: 12px;
+      color: var(--gray-400);
+    }
+
+    /* ── Responsive ──────────────────────────────────── */
+    @media (max-width: 520px) {
+      .page-body { padding: 20px 16px 56px; }
+      .ct-grid { grid-template-columns: 1fr; }
+      .qdoc-top { flex-direction: column; }
+      .qdoc-meta { text-align: left; }
+      .price-bar { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo-badge">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <path d="M3 4h12M3 9h8M3 14h10" stroke="#0d1117" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Quote Generator</h1>
+        <p class="tagline">Powered by n8n &mdash; professional quotes in seconds</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-body">
+
+    <!-- ── Input form ───────────────────────────────── -->
+    <div class="card">
+      <div class="card-head">
+        <h2>Project Details</h2>
+        <p>Fill in the fields below to generate a tailored quote.</p>
+      </div>
+      <div class="card-body">
+        <form id="quoteForm" novalidate>
+
+          <div class="field">
+            <label for="projectDescription">
+              Project Description<span class="req">*</span>
+            </label>
+            <textarea
+              id="projectDescription"
+              placeholder="Describe the project scope — what needs to be built, key features, integrations, and any constraints..."
+              required
+            ></textarea>
+            <p class="field-hint">Be specific. Better detail = more accurate quote.</p>
+          </div>
+
+          <div class="field">
+            <label for="estimatedHours">
+              Estimated Hours<span class="req">*</span>
+            </label>
+            <input
+              type="number"
+              id="estimatedHours"
+              placeholder="e.g. 40"
+              min="1"
+              required
+            />
+            <p class="field-hint">Your rough estimate. The quote uses this as a baseline.</p>
+          </div>
+
+          <div class="field">
+            <label>Client Type<span class="req">*</span></label>
+            <div class="ct-grid">
+              <div class="ct-opt">
+                <input type="radio" name="clientType" id="ct-startup" value="Startup" required>
+                <label class="ct-label" for="ct-startup">
+                  <strong>Startup</strong>
+                  <small>Early-stage, fast-moving</small>
+                </label>
+              </div>
+              <div class="ct-opt">
+                <input type="radio" name="clientType" id="ct-smb" value="SMB">
+                <label class="ct-label" for="ct-smb">
+                  <strong>SMB</strong>
+                  <small>Small &amp; medium business</small>
+                </label>
+              </div>
+              <div class="ct-opt">
+                <input type="radio" name="clientType" id="ct-enterprise" value="Enterprise">
+                <label class="ct-label" for="ct-enterprise">
+                  <strong>Enterprise</strong>
+                  <small>Large org, formal process</small>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary" id="submitBtn">
+            <div class="spin" id="spin"></div>
+            <span id="btnLabel">Generate Quote</span>
+          </button>
+
+          <div class="error-alert" id="errorAlert" role="alert">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <circle cx="8" cy="8" r="7" stroke="#dc2626" stroke-width="1.4"/>
+              <path d="M8 5v3M8 11h.01" stroke="#dc2626" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+            <p id="errorMsg"></p>
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+    <!-- ── Quote result ─────────────────────────────── -->
+    <div class="result-area">
+      <div class="divider"><span>Your Quote</span></div>
+
+      <div class="empty-state" id="emptyState">
+        <svg width="38" height="38" viewBox="0 0 38 38" fill="none">
+          <rect x="6" y="4" width="26" height="30" rx="3" stroke="#9ca3af" stroke-width="1.4"/>
+          <path d="M12 11h14M12 17h10M12 23h8" stroke="#9ca3af" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        Your generated quote will appear here.
+      </div>
+
+      <div class="card quote-doc" id="quoteDoc">
+
+        <div class="qdoc-top">
+          <div>
+            <div class="qdoc-eyebrow">Project Quote</div>
+            <div class="qdoc-title" id="qTitle">–</div>
+          </div>
+          <div class="qdoc-meta">
+            <div class="date" id="qDate">–</div>
+            <div class="client-type" id="qClientType">–</div>
+          </div>
+        </div>
+
+        <div class="price-bar">
+          <div>
+            <div class="price-label">Estimated Investment</div>
+            <div class="price-amount" id="qPrice">–</div>
+          </div>
+          <div class="timeline-badge">
+            <div class="tl-label">Timeline</div>
+            <div class="tl-val" id="qTimeline">–</div>
+          </div>
+        </div>
+
+        <div class="qdoc-body">
+
+          <div class="qdoc-section">
+            <div class="section-eyebrow">Scope Summary</div>
+            <div class="section-body" id="qScope">–</div>
+          </div>
+
+          <div class="qdoc-section" id="qAssumptionsRow" style="display:none">
+            <div class="section-eyebrow">Assumptions</div>
+            <ul class="assumptions" id="qAssumptions"></ul>
+          </div>
+
+          <div class="qdoc-section" id="qDisclaimerRow" style="display:none">
+            <div class="section-eyebrow">Disclaimer</div>
+            <p class="disclaimer" id="qDisclaimer"></p>
+          </div>
+
+        </div>
+
+        <div class="qdoc-foot">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+            <circle cx="6.5" cy="6.5" r="5.5" stroke="#9ca3af" stroke-width="1.2"/>
+            <path d="M6.5 4.5v2.5L8 8.5" stroke="#9ca3af" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+          <p>Estimate only. Final scope and pricing confirmed after discovery call.</p>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /page-body -->
+
+  <script type="module">
+    // ── Config ─────────────────────────────────────────────────────────────
+    // TODO: replace with your n8n webhook URL before testing end-to-end
+    const WEBHOOK_URL = 'https://bradpully.app.n8n.cloud/webhook/quote-generator';
+
+    // ── Helpers ────────────────────────────────────────────────────────────
+    const $ = id => document.getElementById(id);
+
+    const form        = $('quoteForm');
+    const submitBtn   = $('submitBtn');
+    const spin        = $('spin');
+    const btnLabel    = $('btnLabel');
+    const errorAlert  = $('errorAlert');
+    const errorMsg    = $('errorMsg');
+    const emptyState  = $('emptyState');
+    const quoteDoc    = $('quoteDoc');
+
+    function setLoading(on) {
+      submitBtn.disabled = on;
+      submitBtn.classList.toggle('loading', on);
+      spin.style.display = on ? 'block' : 'none';
+      btnLabel.textContent = on ? 'Generating…' : 'Generate Quote';
+    }
+
+    function showError(msg) {
+      errorMsg.textContent = msg;
+      errorAlert.classList.add('show');
+    }
+
+    function clearError() {
+      errorAlert.classList.remove('show');
+    }
+
+    function today() {
+      return new Date().toLocaleDateString('en-US', {
+        year: 'numeric', month: 'long', day: 'numeric'
+      });
+    }
+
+    function truncate(s, n = 52) {
+      return s.length > n ? s.slice(0, n).trimEnd() + '…' : s;
+    }
+
+    // ── Render ─────────────────────────────────────────────────────────────
+    function renderQuote(data, input) {
+      $('qTitle').textContent        = truncate(input.projectDescription);
+      $('qDate').textContent         = today();
+      $('qClientType').textContent   = input.clientType + ' Client';
+      $('qPrice').textContent        = data.priceEstimate    || '–';
+      $('qTimeline').textContent     = data.deliveryTimeline || '–';
+      $('qScope').textContent        = data.scopeSummary     || '–';
+
+      // Assumptions
+      const list = $('qAssumptions');
+      const row  = $('qAssumptionsRow');
+      list.innerHTML = '';
+      if (Array.isArray(data.assumptions) && data.assumptions.length) {
+        data.assumptions.forEach(a => {
+          const li = document.createElement('li');
+          li.textContent = a;
+          list.appendChild(li);
+        });
+        row.style.display = 'block';
+      } else {
+        row.style.display = 'none';
+      }
+
+      // Disclaimer
+      const discRow = $('qDisclaimerRow');
+      if (data.disclaimer) {
+        $('qDisclaimer').textContent = data.disclaimer;
+        discRow.style.display = 'block';
+      } else {
+        discRow.style.display = 'none';
+      }
+
+      emptyState.style.display = 'none';
+      quoteDoc.classList.add('show');
+      quoteDoc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ── Submit ─────────────────────────────────────────────────────────────
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      clearError();
+
+      const desc      = $('projectDescription').value.trim();
+      const hours     = $('estimatedHours').value;
+      const ctEl      = document.querySelector('input[name="clientType"]:checked');
+
+      if (!desc)                        { showError('Please describe your project.');               return; }
+      if (!hours || Number(hours) < 1)  { showError('Please enter a valid number of hours.');       return; }
+      if (!ctEl)                        { showError('Please select a client type (Startup, SMB, or Enterprise).'); return; }
+
+      const payload = {
+        projectDescription: desc,
+        estimatedHours:     Number(hours),
+        clientType:         ctEl.value,
+      };
+
+      setLoading(true);
+
+      try {
+        const res = await fetch(WEBHOOK_URL, {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify(payload),
+        });
+
+        if (!res.ok) {
+          throw new Error(`n8n returned HTTP ${res.status}. Make sure your workflow is active and the webhook path is correct.`);
+        }
+
+        let data;
+        try {
+          data = await res.json();
+        } catch {
+          throw new Error('The response from n8n was not valid JSON. Check your workflow\'s output node.');
+        }
+
+        if (!data.priceEstimate || !data.scopeSummary || !data.deliveryTimeline) {
+          throw new Error('The quote response is missing required fields (priceEstimate, scopeSummary, deliveryTimeline). Check your n8n workflow output.');
+        }
+
+        renderQuote(data, payload);
+
+      } catch (err) {
+        const msg = err.message || '';
+        if (err instanceof TypeError && msg.includes('fetch')) {
+          showError('Could not reach the webhook. Check that WEBHOOK_URL is correct and your n8n instance is running.');
+        } else {
+          showError(msg || 'An unexpected error occurred. Please try again.');
+        }
+      } finally {
+        setLoading(false);
+      }
+    });
+  </script>
+
+</body>
+</html>
